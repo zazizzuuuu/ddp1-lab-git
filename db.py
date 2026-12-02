@@ -55,6 +55,19 @@ CREATE TABLE IF NOT EXISTS item_pesanan (
 
 # (nama, kategori, deskripsi, harga, waktu_masak)
 MENU_AWAL = [
+    ("Nasi Goreng Kampung", "Makanan", "Nasi goreng bumbu terasi, telur mata sapi, kerupuk.", 15000, 10),
+    ("Mie Ayam Bakso", "Makanan", "Mie kenyal, ayam kecap manis, dua butir bakso sapi.", 14000, 8),
+    ("Ayam Geprek Sambal Bawang", "Makanan", "Ayam krispi digeprek dengan sambal bawang pedas.", 16000, 12),
+    ("Soto Ayam Lamongan", "Makanan", "Kuah kuning gurih, koya, suwiran ayam, nasi.", 15000, 7),
+    ("Nasi Rames Komplit", "Makanan", "Nasi, sayur, tempe orek, perkedel, dan telur balado.", 13000, 5),
+    ("Gado-Gado", "Makanan", "Sayur rebus, lontong, tahu, tempe, saus kacang.", 12000, 8),
+    ("Es Teh Manis", "Minuman", "Teh melati diseduh segar.", 4000, 2),
+    ("Es Jeruk Peras", "Minuman", "Jeruk peras asli, tanpa sirup.", 6000, 3),
+    ("Kopi Susu Gula Aren", "Minuman", "Espresso, susu segar, gula aren cair.", 10000, 4),
+    ("Jus Alpukat", "Minuman", "Alpukat mentega dengan susu cokelat.", 12000, 5),
+    ("Pisang Goreng", "Camilan", "Lima potong pisang kepok goreng tepung.", 8000, 6),
+    ("Tahu Isi", "Camilan", "Empat tahu isi sayur, cabai rawit.", 7000, 5),
+    ("Roti Bakar Cokelat Keju", "Camilan", "Roti tebal, mentega, cokelat, keju parut.", 12000, 8),
 ]
 
 
