@@ -1,0 +1,81 @@
+/* ==========================================================
+   Eat at Pacil — tema classic & elegan
+   Gading, tinta cokelat tua, merah anggur, aksen emas.
+   ========================================================== */
+:root {
+  --gading: #f6f1e7;
+  --kertas: #fffdf8;
+  --tinta: #2a241f;
+  --redup: #7a6e62;
+  --anggur: #6d1f2f;
+  --anggur-tua: #521624;
+  --emas: #b08d57;
+  --emas-muda: #e8dcc4;
+  --hutan: #2f4a3a;
+  --galat: #a3322b;
+  --serif-judul: "Cormorant Garamond", "Times New Roman", serif;
+  --serif-isi: "Lora", Georgia, serif;
+  --bayang: 0 1px 0 rgba(176, 141, 87, .25), 0 12px 30px -18px rgba(42, 36, 31, .35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--gading);
+  background-image: radial-gradient(rgba(176, 141, 87, .07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--tinta);
+  font-family: var(--serif-isi);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+h1, h2, h3 { font-family: var(--serif-judul); font-weight: 600; line-height: 1.15; margin: 0 0 .4em; }
+a { color: var(--anggur); }
+
+.wadah { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+.isi { padding-top: 40px; padding-bottom: 64px; min-height: 60vh; }
+
+/* ---------- kepala ---------- */
+.kepala {
+  background: var(--anggur-tua);
+  color: var(--emas-muda);
+  border-bottom: 3px double var(--emas);
+}
+.kepala-isi { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 16px; padding-bottom: 16px; flex-wrap: wrap; }
+.merek { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; text-decoration: none; color: inherit; }
+.merek-hiasan { grid-row: span 2; font-size: 30px; color: var(--emas); line-height: 1; align-self: center; }
+.merek-nama { font-family: var(--serif-judul); font-size: 28px; font-weight: 700; letter-spacing: .04em; color: #fff7e6; }
+.merek-sub { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--emas); }
+.navigasi { display: flex; gap: 6px; flex-wrap: wrap; }
+.navigasi a {
+  color: var(--emas-muda); text-decoration: none; padding: 6px 12px;
+  font-size: 13px; letter-spacing: .14em; text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.navigasi a:hover { border-color: var(--emas); color: #fff; }
+
+/* ---------- ornamen ---------- */
+.garis-hias { display: flex; align-items: center; gap: 14px; color: var(--emas); margin: 10px auto 18px; max-width: 280px; }
+.garis-hias::before, .garis-hias::after { content: ""; flex: 1; border-top: 1px solid var(--emas); }
+.pengantar { font-family: var(--serif-judul); font-style: italic; font-size: 20px; color: var(--emas); margin: 0; }
+
+/* ---------- beranda ---------- */
+.pahlawan { text-align: center; padding: 40px 0 32px; }
+.pahlawan h1 { font-size: clamp(44px, 7vw, 76px); color: var(--anggur); letter-spacing: .02em; margin: 0; }
+.pahlawan-teks { max-width: 580px; margin: 0 auto 28px; font-size: 18px; color: var(--redup); }
+.segera { color: var(--redup); }
+
+/* ---------- kaki ---------- */
+.kaki { border-top: 1px solid var(--emas-muda); padding: 28px 0 36px; text-align: center; color: var(--redup); font-size: 14px; }
+.kaki p { margin: 2px 0; }
+.kaki-kecil { font-size: 12px; letter-spacing: .06em; }
+
+
+
+
+
+
+
+

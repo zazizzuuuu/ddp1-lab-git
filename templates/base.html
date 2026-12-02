@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}{{ nama_kantin }}{% endblock %} · {{ nama_kantin }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="kepala">
+    <div class="wadah kepala-isi">
+      <a class="merek" href="{{ url_for('beranda') }}">
+        <span class="merek-hiasan">&#10086;</span>
+        <span class="merek-nama">{{ nama_kantin }}</span>
+        <span class="merek-sub">Fasilkom UI &middot; Pesan &middot; Bayar &middot; Ambil</span>
+      </a>
+      <nav class="navigasi">
+        <a href="{{ url_for('beranda') }}">Beranda</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wadah isi">
+    {% with pesan = get_flashed_messages(with_categories=true) %}
+      {% if pesan %}
+        <div class="kumpulan-pesan">
+          {% for kategori, teks in pesan %}
+            <div class="pesan pesan-{{ kategori }}">{{ teks }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="kaki">
+    <div class="wadah">
+      <div class="garis-hias"><span>&#10086;</span></div>
+      <p>{{ nama_kantin }} &mdash; dimasak hangat, diambil tanpa antre.</p>
+      <p class="kaki-kecil">Tugas kelompok &middot; Python (Flask) &middot; QRIS pada aplikasi ini adalah simulasi.</p>
+    </div>
+  </footer>
+  {% block skrip %}{% endblock %}
+</body>
+</html>
