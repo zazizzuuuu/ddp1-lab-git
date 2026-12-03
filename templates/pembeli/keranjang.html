@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block judul %}Pesanan Saya{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Langkah II</p>
+  <h1>Pesanan Saya</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+{% if item %}
+<div class="dua-kolom">
+  <section class="kartu">
+    <h2 class="kartu-judul">Rincian</h2>
+    <table class="tabel">
+      <thead><tr><th>Hidangan</th><th class="tengah">Jumlah</th><th class="kanan">Subtotal</th></tr></thead>
+      <tbody>
+      {% for i in item %}
+        <tr>
+          <td>
+            <strong>{{ i.menu.nama }}</strong><br>
+            <small class="redup">{{ i.menu.harga|rupiah }} / porsi</small>
+            {% if not i.menu.tersedia %}<br><small class="teks-galat">Sudah habis</small>{% endif %}
+          </td>
+          <td class="tengah">
+            <form method="post" action="{{ url_for('pembeli.ubah', menu_id=i.menu.id) }}" class="pengatur">
+              <button name="aksi" value="kurang" aria-label="Kurangi">&minus;</button>
+              <span>{{ i.jumlah }}</span>
+              <button name="aksi" value="tambah" aria-label="Tambah">+</button>
+              <button name="aksi" value="hapus" class="hapus" aria-label="Hapus">&times;</button>
+            </form>
+          </td>
+          <td class="kanan">{{ i.subtotal|rupiah }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td colspan="2">Total</td><td class="kanan">{{ total|rupiah }}</td></tr></tfoot>
+    </table>
+    <a class="tautan" href="{{ url_for('pembeli.menu') }}">&larr; Tambah hidangan lain</a>
+  </section>
+
+  <section class="kartu">
+    <h2 class="kartu-judul">Data Pemesan</h2>
+    <p class="redup"><em>Pembayaran QRIS segera hadir.</em></p>
+  </section>
+</div>
+{% else %}
+<div class="kartu kosong">
+  <p>Belum ada hidangan di pesananmu.</p>
+  <a class="tombol tombol-utama" href="{{ url_for('pembeli.menu') }}">Lihat Menu</a>
+</div>
+{% endif %}
+{% endblock %}
