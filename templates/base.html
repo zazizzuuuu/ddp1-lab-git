@@ -19,6 +19,10 @@
       </a>
       <nav class="navigasi">
         <a href="{{ url_for('beranda') }}">Beranda</a>
+        <a href="{{ url_for('pembeli.menu') }}">Menu</a>
+        <a href="{{ url_for('pembeli.keranjang') }}" class="nav-keranjang">
+          Pesanan <span class="lencana">{{ jumlah_keranjang }}</span>
+        </a>
       </nav>
     </div>
   </header>

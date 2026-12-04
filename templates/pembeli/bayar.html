@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block judul %}Bayar {{ pesanan.kode }}{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Langkah III</p>
+  <h1>Pembayaran QRIS</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+<div class="dua-kolom">
+  <section class="kartu qris-kartu">
+    {% if pesanan.status == 'menunggu_pembayaran' %}
+      <div class="qris-kepala">
+        <span class="qris-logo">QRIS</span>
+        <span class="qris-merchant">{{ nama_kantin }}</span>
+      </div>
+      <div class="qris-gambar">{{ svg_qris|safe }}</div>
+      <p class="qris-nominal">{{ pesanan.total|rupiah }}</p>
+      <p class="redup kecil">Pindai dengan m-banking atau dompet digital mana pun.</p>
+      <p class="hitung-mundur">Bayar sebelum <strong>{{ batas.strftime('%H:%M') }} WIB</strong>
+        &middot; sisa <strong id="sisa-bayar" data-batas="{{ batas.isoformat() }}">--:--</strong></p>
+      <p class="catatan-simulasi">Mode simulasi: tekan tombol di bawah untuk menganggap pembayaran berhasil.</p>
+      <form method="post" action="{{ url_for('pembeli.konfirmasi_bayar', kode=pesanan.kode) }}">
+        <button class="tombol tombol-utama tombol-penuh" type="submit">Saya Sudah Bayar</button>
+      </form>
+      <form method="post" action="{{ url_for('pembeli.batal', kode=pesanan.kode) }}">
+        <button class="tombol tombol-teks" type="submit">Batalkan pesanan</button>
+      </form>
+    {% elif pesanan.status == 'dibatalkan' %}
+      <p class="stempel stempel-besar">Dibatalkan</p>
+      <p>Pesanan ini sudah dibatalkan atau melewati batas waktu pembayaran.</p>
+      <a class="tombol tombol-utama" href="{{ url_for('pembeli.menu') }}">Pesan Lagi</a>
+    {% else %}
+      <p class="stempel stempel-hijau stempel-besar">Lunas</p>
+      <p>Pembayaran diterima. Pesanan <strong>{{ pesanan.kode }}</strong> sudah diteruskan ke penjual.</p>
+    {% endif %}
+  </section>
+
+  <section class="kartu">
+    <h2 class="kartu-judul">Ringkasan</h2>
+    <dl class="rincian">
+      <dt>Kode pesanan</dt><dd class="kode">{{ pesanan.kode }}</dd>
+      <dt>Atas nama</dt><dd>{{ pesanan.nama_pemesan }}</dd>
+      {% if pesanan.catatan %}<dt>Catatan</dt><dd><em>{{ pesanan.catatan }}</em></dd>{% endif %}
+    </dl>
+    <ul class="struk">
+      {% for i in item %}
+      <li><span>{{ i.jumlah }} &times; {{ i.nama_menu }}</span><span>{{ (i.harga * i.jumlah)|rupiah }}</span></li>
+      {% endfor %}
+      <li class="struk-total"><span>Total</span><span>{{ pesanan.total|rupiah }}</span></li>
+    </ul>
+    <p class="redup kecil">Simpan kode pesananmu untuk mengambil makanan di kantin.</p>
+  </section>
+</div>
+{% endblock %}
+
+{% block skrip %}
+<script>
+  (function () {
+    var el = document.getElementById("sisa-bayar");
+    if (!el) return;
+    var batas = new Date(el.dataset.batas).getTime();
+    function tik() {
+      var sisa = Math.max(0, Math.floor((batas - Date.now()) / 1000));
+      el.textContent = String(Math.floor(sisa / 60)).padStart(2, "0") + ":" + String(sisa % 60).padStart(2, "0");
+      if (sisa === 0) { location.reload(); return; }
+      setTimeout(tik, 1000);
+    }
+    tik();
+  })();
+</script>
+{% endblock %}

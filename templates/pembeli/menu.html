@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block judul %}Menu{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Daftar Hidangan</p>
+  <h1>Menu Hari Ini</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+{% for kategori, daftar in per_kategori.items() %}
+<section class="kategori">
+  <h2 class="kategori-judul"><span>{{ kategori }}</span></h2>
+  <div class="daftar-menu">
+    {% for m in daftar %}
+    <article class="hidangan {% if not m.tersedia %}habis{% endif %}" id="menu-{{ m.id }}">
+      <div class="hidangan-teks">
+        <div class="hidangan-baris">
+          <h3>{{ m.nama }}</h3>
+          <span class="titik-titik"></span>
+          <span class="harga">{{ m.harga|rupiah }}</span>
+        </div>
+        <p class="deskripsi">{{ m.deskripsi }}</p>
+        <p class="meta">&#9719; &plusmn; {{ m.waktu_masak }} menit</p>
+      </div>
+      {% if m.tersedia %}
+      <form method="post" action="{{ url_for('pembeli.tambah', menu_id=m.id) }}" class="form-tambah">
+        <input type="number" name="jumlah" value="1" min="1" max="20" aria-label="Jumlah {{ m.nama }}">
+        <button class="tombol tombol-kecil" type="submit">Tambah</button>
+      </form>
+      {% else %}
+      <span class="stempel">Habis</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<p class="kosong">Belum ada menu.</p>
+{% endfor %}
+
+{% if jumlah_keranjang %}
+<a class="pita-keranjang" href="{{ url_for('pembeli.keranjang') }}">
+  {{ jumlah_keranjang }} item di pesanan &mdash; lanjut &rarr;
+</a>
+{% endif %}
+{% endblock %}

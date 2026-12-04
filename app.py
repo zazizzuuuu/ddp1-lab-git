@@ -25,6 +25,8 @@ def create_app():
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
 
+    from pembeli import bp as pembeli_bp
+    app.register_blueprint(pembeli_bp)
 
     @app.template_filter("rupiah")
     def rupiah(nilai):
