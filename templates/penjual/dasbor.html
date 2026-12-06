@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block judul %}Dapur{% endblock %}
+
+{% macro kartu_pesanan(o, kolom) %}
+<article class="tiket-dapur {% if o.terlambat %}terlambat{% endif %}">
+  <header>
+    <span class="kode">{{ o.p.kode }}</span>
+    <span class="redup kecil">bayar {{ o.jam_bayar }}</span>
+  </header>
+  <p class="tiket-nama-dapur">{{ o.p.nama_pemesan }}</p>
+  <ul class="daftar-item">
+    {% for i in o.item %}<li><strong>{{ i.jumlah }}&times;</strong> {{ i.nama_menu }}</li>{% endfor %}
+  </ul>
+  {% if o.p.catatan %}<p class="catatan-dapur">&ldquo;{{ o.p.catatan }}&rdquo;</p>{% endif %}
+
+  {% if kolom == 'baru' %}
+    <p class="redup kecil">Saran estimasi: &plusmn; {{ o.saran_menit }} menit</p>
+  {% elif kolom == 'dimasak' %}
+    <p class="jam-ambil">Diambil pukul <strong>{{ o.jam_siap }}</strong>
+      {% if o.terlambat %}<span class="teks-galat kecil">&middot; lewat estimasi</span>{% endif %}</p>
+    <p class="redup kecil">Estimasi {{ o.p.estimasi_menit }} menit</p>
+  {% else %}
+    <p class="jam-ambil">Menunggu diambil pembeli</p>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Pukul {{ jam_sekarang }} WIB</p>
+  <h1>Dapur Penjual</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+<div class="ringkasan">
+  <div><span class="angka">{{ baru|length }}</span><span>Pesanan baru</span></div>
+  <div><span class="angka">{{ dimasak|length }}</span><span>Sedang dimasak</span></div>
+  <div><span class="angka">{{ siap|length }}</span><span>Siap diambil</span></div>
+  <div><span class="angka">{{ ringkas.jumlah }}</span><span>Selesai hari ini</span></div>
+  <div><span class="angka angka-kecil">{{ ringkas.omzet|rupiah }}</span><span>Omzet hari ini</span></div>
+</div>
+{% if menunggu_bayar %}
+<p class="redup tengah kecil">{{ menunggu_bayar }} pesanan masih menunggu pembayaran QRIS.</p>
+{% endif %}
+
+<div class="papan" id="papan-dapur"
+     >
+  <section class="kolom-papan">
+    <h2 class="kolom-judul">Pesanan Baru <span>{{ baru|length }}</span></h2>
+    {% for o in baru %}{{ kartu_pesanan(o, 'baru') }}{% else %}<p class="kosong-kecil">Belum ada pesanan baru.</p>{% endfor %}
+  </section>
+  <section class="kolom-papan">
+    <h2 class="kolom-judul">Sedang Dimasak <span>{{ dimasak|length }}</span></h2>
+    {% for o in dimasak %}{{ kartu_pesanan(o, 'dimasak') }}{% else %}<p class="kosong-kecil">Tidak ada yang dimasak.</p>{% endfor %}
+  </section>
+  <section class="kolom-papan">
+    <h2 class="kolom-judul">Siap Diambil <span>{{ siap|length }}</span></h2>
+    {% for o in siap %}{{ kartu_pesanan(o, 'siap') }}{% else %}<p class="kosong-kecil">Belum ada yang siap.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}
+
