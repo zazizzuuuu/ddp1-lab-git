@@ -192,6 +192,31 @@ body:has(.pita-keranjang) .kaki { padding-bottom: 96px; }
 .struk li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dotted var(--emas-muda); }
 .struk-total { font-weight: 700; border-bottom: 3px double var(--emas) !important; }
 
+/* ---------- status & tiket ambil ---------- */
+.tiket { text-align: center; }
+.tiket-label { font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: var(--redup); margin: 0; }
+.tiket-kode { font-family: var(--serif-judul); font-size: 56px; font-weight: 700; letter-spacing: .14em; color: var(--anggur); margin: 0; line-height: 1.1; }
+.tiket-nama { font-style: italic; color: var(--redup); margin: 0; }
+.garis-putus { border-top: 2px dashed var(--emas-muda); margin: 20px -28px; }
+.status-besar { font-family: var(--serif-judul); font-size: 28px; font-weight: 600; color: var(--anggur); margin: 0 0 6px; }
+.status-hijau { color: var(--hutan); }
+.angka-besar { font-family: var(--serif-judul); font-size: 64px; font-weight: 700; margin: 0; line-height: 1.1; }
+.angka-besar small { font-size: 22px; color: var(--redup); }
+.linimasa { list-style: none; padding: 0; margin: 0 0 22px; counter-reset: langkah; }
+.linimasa li { position: relative; padding: 0 0 18px 40px; color: var(--redup); counter-increment: langkah; }
+.linimasa li::before {
+  content: counter(langkah, upper-roman); position: absolute; left: 0; top: 0;
+  width: 26px; height: 26px; border: 1px solid var(--emas); border-radius: 50%;
+  font-size: 11px; display: grid; place-items: center; background: var(--kertas);
+}
+.linimasa li::after { content: ""; position: absolute; left: 13px; top: 28px; bottom: 2px; border-left: 1px solid var(--emas-muda); }
+.linimasa li:last-child::after { display: none; }
+.linimasa li.selesai { color: var(--tinta); }
+.linimasa li.selesai::before { background: var(--anggur); color: #fff7e6; border-color: var(--anggur); content: "\2713"; }
+.input-kode { text-transform: uppercase; letter-spacing: .2em; font-family: var(--serif-judul); font-size: 24px; text-align: center; }
+.daftar-riwayat { list-style: none; padding: 0; margin: 0; }
+.daftar-riwayat li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px dotted var(--emas-muda); align-items: baseline; }
+.daftar-riwayat a { text-decoration: none; }
 
 
 

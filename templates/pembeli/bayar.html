@@ -30,9 +30,6 @@
       <p class="stempel stempel-besar">Dibatalkan</p>
       <p>Pesanan ini sudah dibatalkan atau melewati batas waktu pembayaran.</p>
       <a class="tombol tombol-utama" href="{{ url_for('pembeli.menu') }}">Pesan Lagi</a>
-    {% else %}
-      <p class="stempel stempel-hijau stempel-besar">Lunas</p>
-      <p>Pembayaran diterima. Pesanan <strong>{{ pesanan.kode }}</strong> sudah diteruskan ke penjual.</p>
     {% endif %}
   </section>
 

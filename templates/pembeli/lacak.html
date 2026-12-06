@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block judul %}Lacak Pesanan{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Sudah memesan?</p>
+  <h1>Lacak Pesanan</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+<section class="kartu sempit">
+  <form method="post" class="formulir">
+    <label>Kode pesanan
+      <input type="text" name="kode" required placeholder="KT-XXXX" class="input-kode" autocomplete="off">
+    </label>
+    <button class="tombol tombol-utama tombol-penuh" type="submit">Lihat Status</button>
+  </form>
+
+  {% if riwayat %}
+  <h2 class="kartu-judul kecil-atas">Pesanan terakhirmu</h2>
+  <ul class="daftar-riwayat">
+    {% for p in riwayat %}
+    <li>
+      <a href="{{ url_for('pembeli.status', kode=p.kode) }}"><span class="kode">{{ p.kode }}</span></a>
+      <span class="redup">{{ label[p.status] }}</span>
+      <span>{{ p.total|rupiah }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

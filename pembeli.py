@@ -166,6 +166,8 @@ def bayar(kode):
         flash("Kode pesanan tidak ditemukan.", "galat")
         return redirect(url_for("beranda"))
     pesanan = cek_kedaluwarsa(pesanan)
+    if pesanan["status"] not in ("menunggu_pembayaran", "dibatalkan"):
+        return redirect(url_for("pembeli.status", kode=pesanan["kode"]))
     item = db.get_db().execute(
         "SELECT * FROM item_pesanan WHERE pesanan_id = ?", (pesanan["id"],)
     ).fetchall()
@@ -195,7 +197,7 @@ def konfirmasi_bayar(kode):
         flash("Pembayaran QRIS diterima. Pesananmu diteruskan ke penjual.", "sukses")
     elif pesanan["status"] == "dibatalkan":
         flash("Waktu pembayaran sudah habis, pesanan dibatalkan.", "galat")
-    return redirect(url_for("pembeli.bayar", kode=pesanan["kode"]))
+    return redirect(url_for("pembeli.status", kode=pesanan["kode"]))
 
 
 @bp.post("/bayar/<kode>/batal")
@@ -209,3 +211,73 @@ def batal(kode):
     return redirect(url_for("pembeli.menu"))
 
 
+# ------------------------------------------------- status, tunggu, & ambil
+def info_pesanan(pesanan):
+    """Ringkasan status yang dipakai halaman status & API (auto-refresh)."""
+    koneksi = db.get_db()
+    antrean = 0
+    perkiraan_awal = None
+    if pesanan["status"] in ("dibayar", "dimasak"):
+        antrean = koneksi.execute(
+            "SELECT COUNT(*) FROM pesanan WHERE status IN ('dibayar', 'dimasak') AND dibayar_pada < ?",
+            (pesanan["dibayar_pada"],),
+        ).fetchone()[0]
+    if pesanan["status"] == "dibayar":
+        terlama = koneksi.execute(
+            "SELECT MAX(m.waktu_masak) FROM item_pesanan i JOIN menu m ON m.id = i.menu_id "
+            "WHERE i.pesanan_id = ?",
+            (pesanan["id"],),
+        ).fetchone()[0] or 10
+        perkiraan_awal = terlama + antrean * 3
+
+    jam_siap = db.ke_waktu(pesanan["jam_siap"])
+    sisa_detik = None
+    if pesanan["status"] == "dimasak" and jam_siap:
+        sisa_detik = max(0, int((jam_siap - db.sekarang()).total_seconds()))
+    return {
+        "kode": pesanan["kode"],
+        "status": pesanan["status"],
+        "label": db.STATUS_LABEL[pesanan["status"]],
+        "antrean": antrean,
+        "perkiraan_awal": perkiraan_awal,
+        "estimasi_menit": pesanan["estimasi_menit"],
+        "jam_siap": jam_siap.strftime("%H:%M") if jam_siap else None,
+        "sisa_detik": sisa_detik,
+    }
+
+
+@bp.route("/pesanan/<kode>")
+def status(kode):
+    pesanan = ambil_pesanan(kode)
+    if pesanan is None:
+        flash("Kode pesanan tidak ditemukan.", "galat")
+        return redirect(url_for("pembeli.lacak"))
+    pesanan = cek_kedaluwarsa(pesanan)
+    if pesanan["status"] == "menunggu_pembayaran":
+        return redirect(url_for("pembeli.bayar", kode=pesanan["kode"]))
+    item = db.get_db().execute(
+        "SELECT * FROM item_pesanan WHERE pesanan_id = ?", (pesanan["id"],)
+    ).fetchall()
+    return render_template("pembeli/status.html", pesanan=pesanan, item=item, info=info_pesanan(pesanan))
+
+
+@bp.route("/api/pesanan/<kode>")
+def api_status(kode):
+    pesanan = ambil_pesanan(kode)
+    if pesanan is None:
+        return jsonify({"galat": "tidak ditemukan"}), 404
+    return jsonify(info_pesanan(cek_kedaluwarsa(pesanan)))
+
+
+@bp.route("/lacak", methods=["GET", "POST"])
+def lacak():
+    if request.method == "POST":
+        kode = request.form.get("kode", "").strip().upper()
+        if kode and not kode.startswith("KT-"):
+            kode = "KT-" + kode
+        if kode and ambil_pesanan(kode):
+            return redirect(url_for("pembeli.status", kode=kode))
+        flash("Kode pesanan tidak ditemukan. Periksa lagi, ya.", "galat")
+    kode_saya = list(reversed(session.get("pesanan_saya", [])))[:5]
+    riwayat = [p for p in (ambil_pesanan(k) for k in kode_saya) if p]
+    return render_template("pembeli/lacak.html", riwayat=riwayat, label=db.STATUS_LABEL)

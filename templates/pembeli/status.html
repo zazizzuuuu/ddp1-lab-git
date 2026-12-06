@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block judul %}Status {{ pesanan.kode }}{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Langkah IV</p>
+  <h1>Status Pesanan</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+<div class="dua-kolom" id="halaman-status"
+     data-api="{{ url_for('pembeli.api_status', kode=pesanan.kode) }}"
+     data-status="{{ info.status }}" data-jam="{{ info.jam_siap or '' }}">
+  <section class="kartu tiket">
+    <p class="tiket-label">Kode Pengambilan</p>
+    <p class="tiket-kode">{{ pesanan.kode }}</p>
+    <p class="tiket-nama">a.n. {{ pesanan.nama_pemesan }}</p>
+    <div class="garis-putus"></div>
+
+    {% if info.status == 'dibayar' %}
+      <p class="status-besar">{{ info.label }}</p>
+      <p>Pembayaran sudah diterima. Penjual akan segera memberi estimasi waktu masak.</p>
+      <p class="angka-besar">&plusmn; {{ info.perkiraan_awal }} <small>menit</small></p>
+      <p class="redup kecil">Perkiraan awal &middot; {{ info.antrean }} pesanan di depanmu</p>
+    {% elif info.status == 'dimasak' %}
+      <p class="status-besar">{{ info.label }}</p>
+      <p>Estimasi masak <strong>{{ info.estimasi_menit }} menit</strong>. Silakan ambil pukul</p>
+      <p class="angka-besar">{{ info.jam_siap }} <small>WIB</small></p>
+      <p class="redup">Sisa waktu <strong id="sisa-masak" data-detik="{{ info.sisa_detik }}">--:--</strong></p>
+    {% elif info.status == 'siap' %}
+      <p class="status-besar status-hijau">{{ info.label }}</p>
+      <p>Makananmu sudah siap! Datang ke kantin dan sebutkan kode <strong>{{ pesanan.kode }}</strong>.</p>
+    {% elif info.status == 'selesai' %}
+      <p class="status-besar">{{ info.label }}</p>
+      <p>Terima kasih, selamat menikmati hidanganmu.</p>
+      <a class="tombol tombol-utama" href="{{ url_for('pembeli.menu') }}">Pesan Lagi</a>
+    {% else %}
+      <p class="status-besar teks-galat">{{ info.label }}</p>
+      <p>Pesanan ini dibatalkan. Bila sudah membayar, hubungi penjual untuk pengembalian dana.</p>
+    {% endif %}
+  </section>
+
+  <section class="kartu">
+    <h2 class="kartu-judul">Perjalanan Pesanan</h2>
+    {% set urutan = ['dibayar', 'dimasak', 'siap', 'selesai'] %}
+    {% set posisi = urutan.index(info.status) if info.status in urutan else -1 %}
+    <ol class="linimasa">
+      <li class="{{ 'selesai' if posisi >= 0 }}">Pembayaran QRIS diterima</li>
+      <li class="{{ 'selesai' if posisi >= 1 }}">Dimasak &middot; estimasi diberikan penjual</li>
+      <li class="{{ 'selesai' if posisi >= 2 }}">Siap diambil di kantin</li>
+      <li class="{{ 'selesai' if posisi >= 3 }}">Sudah diambil</li>
+    </ol>
+    <ul class="struk">
+      {% for i in item %}
+      <li><span>{{ i.jumlah }} &times; {{ i.nama_menu }}</span><span>{{ (i.harga * i.jumlah)|rupiah }}</span></li>
+      {% endfor %}
+      <li class="struk-total"><span>Total</span><span>{{ pesanan.total|rupiah }}</span></li>
+    </ul>
+    {% if info.status in ['dibayar', 'dimasak', 'siap'] %}
+    <p class="redup kecil">Halaman ini diperbarui otomatis.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block skrip %}
+<script src="{{ url_for('static', filename='js/status.js') }}"></script>
+{% endblock %}
