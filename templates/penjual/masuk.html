@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block judul %}Masuk Penjual{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Khusus Dapur</p>
+  <h1>Masuk Penjual</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+<section class="kartu sempit">
+  <form method="post" class="formulir">
+    <label>PIN penjual
+      <input type="password" name="pin" required autofocus>
+    </label>
+    <button class="tombol tombol-utama tombol-penuh" type="submit">Masuk</button>
+  </form>
+  <p class="redup kecil">PIN bawaan: <code>kantin123</code> (ubah lewat variabel lingkungan <code>PENJUAL_PIN</code>).</p>
+</section>
+{% endblock %}

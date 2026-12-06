@@ -27,6 +27,8 @@ def create_app():
 
     from pembeli import bp as pembeli_bp
     app.register_blueprint(pembeli_bp)
+    from penjual import bp as penjual_bp
+    app.register_blueprint(penjual_bp)
 
     @app.template_filter("rupiah")
     def rupiah(nilai):
