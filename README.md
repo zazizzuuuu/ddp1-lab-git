@@ -77,6 +77,6 @@ QRIS di aplikasi ini adalah **simulasi** untuk keperluan tugas: gambar QR dibuat
 
 | Nama | NPM | Bagian |
 |---|---|---|
-| Anggota 1 | ... | Kerangka proyek, database, tema desain, finalisasi |
-| Anggota 2 | ... | Bagian pembeli: menu, keranjang, QRIS, status & pick up |
-| Anggota 3 | ... | Bagian penjual: dasbor dapur, estimasi masak, kelola menu |
+| Victoria Michaela Halim| 2606860265 | Kerangka proyek Flask & skema database<br>Checkout pesanan & pembayaran QRIS<br>Estimasi waktu masak & jam pengambilan (sisi penjual) |
+| Syazani Rasyifa | 2606860233 | Tema desain classic-elegan & data menu awal<br>Halaman status, waktu tunggu, pick up, & lacak pesanan<br>Kelola menu & auto-refresh dasbor penjual<br>Dokumentasi README, halaman 404, & tampilan responsif |
+| Azkasya Muthia Ulya | 2606858992 |Halaman menu & keranjang pesanan<br>Login penjual & dasbor pesanan masuk |
