@@ -84,3 +84,101 @@ def dasbor():
     )
 
 
+def ambil(pesanan_id, status_wajib):
+    p = db.get_db().execute("SELECT * FROM pesanan WHERE id = ?", (pesanan_id,)).fetchone()
+    if p is None or p["status"] not in status_wajib:
+        flash("Status pesanan sudah berubah, halaman dimuat ulang.", "info")
+        return None
+    return p
+
+
+def baca_menit():
+    menit = request.form.get("menit", type=int)
+    if not menit or not 1 <= menit <= 180:
+        flash("Estimasi harus antara 1 sampai 180 menit.", "galat")
+        return None
+    return menit
+
+
+@bp.post("/pesanan/<int:pesanan_id>/mulai")
+@wajib_masuk
+def mulai_masak(pesanan_id):
+    """Terima pesanan, tentukan estimasi masak -> jam ambil dihitung otomatis."""
+    p = ambil(pesanan_id, ("dibayar",))
+    menit = baca_menit()
+    if p and menit:
+        kini = db.sekarang()
+        jam_siap = kini + timedelta(minutes=menit)
+        koneksi = db.get_db()
+        koneksi.execute(
+            "UPDATE pesanan SET status = 'dimasak', mulai_masak = ?, estimasi_menit = ?, jam_siap = ? "
+            "WHERE id = ?",
+            (kini.isoformat(), menit, jam_siap.isoformat(), p["id"]),
+        )
+        koneksi.commit()
+        flash(f"{p['kode']} mulai dimasak — bisa diambil pukul {jam_siap:%H:%M}.", "sukses")
+    return redirect(url_for("penjual.dasbor"))
+
+
+@bp.post("/pesanan/<int:pesanan_id>/ubah-estimasi")
+@wajib_masuk
+def ubah_estimasi(pesanan_id):
+    """Ubah sisa waktu masak, dihitung dari sekarang."""
+    p = ambil(pesanan_id, ("dimasak",))
+    menit = baca_menit()
+    if p and menit:
+        kini = db.sekarang()
+        jam_siap = kini + timedelta(minutes=menit)
+        total_menit = round((jam_siap - db.ke_waktu(p["mulai_masak"])).total_seconds() / 60)
+        koneksi = db.get_db()
+        koneksi.execute(
+            "UPDATE pesanan SET estimasi_menit = ?, jam_siap = ? WHERE id = ?",
+            (total_menit, jam_siap.isoformat(), p["id"]),
+        )
+        koneksi.commit()
+        flash(f"Jam ambil {p['kode']} diubah menjadi pukul {jam_siap:%H:%M}.", "info")
+    return redirect(url_for("penjual.dasbor"))
+
+
+@bp.post("/pesanan/<int:pesanan_id>/siap")
+@wajib_masuk
+def tandai_siap(pesanan_id):
+    p = ambil(pesanan_id, ("dimasak",))
+    if p:
+        koneksi = db.get_db()
+        koneksi.execute(
+            "UPDATE pesanan SET status = 'siap', siap_pada = ? WHERE id = ?",
+            (db.sekarang().isoformat(), p["id"]),
+        )
+        koneksi.commit()
+        flash(f"{p['kode']} siap diambil.", "sukses")
+    return redirect(url_for("penjual.dasbor"))
+
+
+@bp.post("/pesanan/<int:pesanan_id>/diambil")
+@wajib_masuk
+def tandai_diambil(pesanan_id):
+    p = ambil(pesanan_id, ("siap",))
+    if p:
+        koneksi = db.get_db()
+        koneksi.execute(
+            "UPDATE pesanan SET status = 'selesai', diambil_pada = ? WHERE id = ?",
+            (db.sekarang().isoformat(), p["id"]),
+        )
+        koneksi.commit()
+        flash(f"{p['kode']} sudah diambil {p['nama_pemesan']}.", "sukses")
+    return redirect(url_for("penjual.dasbor"))
+
+
+@bp.post("/pesanan/<int:pesanan_id>/tolak")
+@wajib_masuk
+def tolak(pesanan_id):
+    p = ambil(pesanan_id, ("dibayar",))
+    if p:
+        koneksi = db.get_db()
+        koneksi.execute("UPDATE pesanan SET status = 'dibatalkan' WHERE id = ?", (p["id"],))
+        koneksi.commit()
+        flash(f"{p['kode']} ditolak. Jangan lupa kembalikan dana ke pembeli.", "info")
+    return redirect(url_for("penjual.dasbor"))
+
+

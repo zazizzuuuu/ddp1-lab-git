@@ -24,6 +24,12 @@
           Pesanan <span class="lencana">{{ jumlah_keranjang }}</span>
         </a>
         <a href="{{ url_for('pembeli.lacak') }}">Lacak</a>
+        {% if session.get('penjual') %}
+          <a href="{{ url_for('penjual.dasbor') }}" class="nav-penjual">Dapur</a>
+          <a href="{{ url_for('penjual.keluar') }}">Keluar</a>
+        {% else %}
+          <a href="{{ url_for('penjual.masuk') }}" class="nav-penjual">Penjual</a>
+        {% endif %}
       </nav>
     </div>
   </header>

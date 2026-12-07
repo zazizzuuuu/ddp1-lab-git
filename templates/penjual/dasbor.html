@@ -14,13 +14,34 @@
   {% if o.p.catatan %}<p class="catatan-dapur">&ldquo;{{ o.p.catatan }}&rdquo;</p>{% endif %}
 
   {% if kolom == 'baru' %}
-    <p class="redup kecil">Saran estimasi: &plusmn; {{ o.saran_menit }} menit</p>
+    <form method="post" action="{{ url_for('penjual.mulai_masak', pesanan_id=o.p.id) }}" class="form-estimasi">
+      <label>Estimasi masak
+        <span class="input-menit"><input type="number" name="menit" value="{{ o.saran_menit }}" min="1" max="180" required> menit</span>
+      </label>
+      <button class="tombol tombol-kecil" type="submit">Mulai Masak</button>
+    </form>
+    <form method="post" action="{{ url_for('penjual.tolak', pesanan_id=o.p.id) }}"
+          onsubmit="return confirm('Tolak pesanan {{ o.p.kode }}?');">
+      <button class="tombol tombol-teks" type="submit">Tolak pesanan</button>
+    </form>
   {% elif kolom == 'dimasak' %}
     <p class="jam-ambil">Diambil pukul <strong>{{ o.jam_siap }}</strong>
       {% if o.terlambat %}<span class="teks-galat kecil">&middot; lewat estimasi</span>{% endif %}</p>
     <p class="redup kecil">Estimasi {{ o.p.estimasi_menit }} menit</p>
+    <form method="post" action="{{ url_for('penjual.ubah_estimasi', pesanan_id=o.p.id) }}" class="form-estimasi">
+      <label>Ubah sisa waktu
+        <span class="input-menit"><input type="number" name="menit" value="5" min="1" max="180" required> menit lagi</span>
+      </label>
+      <button class="tombol tombol-kecil tombol-garis" type="submit">Perbarui</button>
+    </form>
+    <form method="post" action="{{ url_for('penjual.tandai_siap', pesanan_id=o.p.id) }}">
+      <button class="tombol tombol-kecil tombol-penuh" type="submit">Tandai Siap Diambil</button>
+    </form>
   {% else %}
     <p class="jam-ambil">Menunggu diambil pembeli</p>
+    <form method="post" action="{{ url_for('penjual.tandai_diambil', pesanan_id=o.p.id) }}">
+      <button class="tombol tombol-kecil tombol-penuh" type="submit">Sudah Diambil</button>
+    </form>
   {% endif %}
 </article>
 {% endmacro %}
