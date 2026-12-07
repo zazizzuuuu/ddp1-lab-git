@@ -26,6 +26,7 @@
         <a href="{{ url_for('pembeli.lacak') }}">Lacak</a>
         {% if session.get('penjual') %}
           <a href="{{ url_for('penjual.dasbor') }}" class="nav-penjual">Dapur</a>
+          <a href="{{ url_for('penjual.kelola_menu') }}" class="nav-penjual">Kelola Menu</a>
           <a href="{{ url_for('penjual.keluar') }}">Keluar</a>
         {% else %}
           <a href="{{ url_for('penjual.masuk') }}" class="nav-penjual">Penjual</a>

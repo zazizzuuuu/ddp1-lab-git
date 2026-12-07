@@ -245,4 +245,11 @@ body:has(.pita-keranjang) .kaki { padding-bottom: 96px; }
 .input-menit { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--tinta); }
 .input-menit input { width: 72px; padding: 6px 8px; text-align: center; }
 
+.tabel-menu td { padding: 8px 6px; }
+.form-sebaris { display: flex; gap: 6px; align-items: center; }
+.form-sebaris input { width: 92px; padding: 6px 8px; font-size: 14px; }
+.form-sebaris input[name="waktu_masak"] { width: 64px; }
+.baris-habis { opacity: .55; }
+.sakelar { cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border: 1px solid var(--galat); color: var(--galat); background: transparent; min-width: 86px; }
+.sakelar.nyala { border-color: var(--hutan); color: #fff; background: var(--hutan); }
 

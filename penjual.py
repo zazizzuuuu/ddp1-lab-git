@@ -182,3 +182,66 @@ def tolak(pesanan_id):
     return redirect(url_for("penjual.dasbor"))
 
 
+@bp.route("/menu")
+@wajib_masuk
+def kelola_menu():
+    daftar = db.get_db().execute("SELECT * FROM menu ORDER BY kategori, nama").fetchall()
+    return render_template("penjual/menu.html", daftar=daftar)
+
+
+@bp.post("/menu/<int:menu_id>/ketersediaan")
+@wajib_masuk
+def ubah_ketersediaan(menu_id):
+    koneksi = db.get_db()
+    koneksi.execute("UPDATE menu SET tersedia = 1 - tersedia WHERE id = ?", (menu_id,))
+    koneksi.commit()
+    return redirect(url_for("penjual.kelola_menu"))
+
+
+@bp.post("/menu/<int:menu_id>/ubah")
+@wajib_masuk
+def ubah_menu(menu_id):
+    harga = request.form.get("harga", type=int)
+    waktu = request.form.get("waktu_masak", type=int)
+    if not harga or harga < 0 or not waktu or not 1 <= waktu <= 180:
+        flash("Harga dan waktu masak harus diisi dengan benar.", "galat")
+    else:
+        koneksi = db.get_db()
+        koneksi.execute("UPDATE menu SET harga = ?, waktu_masak = ? WHERE id = ?", (harga, waktu, menu_id))
+        koneksi.commit()
+        flash("Menu diperbarui.", "sukses")
+    return redirect(url_for("penjual.kelola_menu"))
+
+
+@bp.post("/menu/tambah")
+@wajib_masuk
+def tambah_menu():
+    nama = request.form.get("nama", "").strip()
+    kategori = request.form.get("kategori", "Makanan")
+    deskripsi = request.form.get("deskripsi", "").strip()
+    harga = request.form.get("harga", type=int)
+    waktu = request.form.get("waktu_masak", type=int) or 10
+    if not nama or not harga or harga < 0:
+        flash("Nama dan harga menu wajib diisi.", "galat")
+    else:
+        koneksi = db.get_db()
+        koneksi.execute(
+            "INSERT INTO menu (nama, kategori, deskripsi, harga, waktu_masak) VALUES (?, ?, ?, ?, ?)",
+            (nama[:60], kategori, deskripsi[:160], harga, max(1, min(180, waktu))),
+        )
+        koneksi.commit()
+        flash(f"{nama} ditambahkan ke menu.", "sukses")
+    return redirect(url_for("penjual.kelola_menu"))
+
+
+@bp.route("/api/ringkasan")
+@wajib_masuk
+def api_ringkasan():
+    """Dipakai dasbor untuk memuat ulang otomatis bila ada pesanan baru."""
+    baris = db.get_db().execute(
+        "SELECT COUNT(*), COALESCE(MAX(id), 0) FROM pesanan WHERE status IN ('dibayar', 'dimasak', 'siap')"
+    ).fetchone()
+    terakhir_bayar = db.get_db().execute(
+        "SELECT COALESCE(MAX(dibayar_pada), '') FROM pesanan"
+    ).fetchone()[0]
+    return jsonify({"tanda": f"{baris[0]}-{baris[1]}-{terakhir_bayar}"})

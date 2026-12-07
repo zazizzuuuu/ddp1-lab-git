@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block judul %}Kelola Menu{% endblock %}
+{% block isi %}
+<div class="judul-halaman">
+  <p class="pengantar">Dapur</p>
+  <h1>Kelola Menu</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+</div>
+
+<div class="dua-kolom kolom-lebar">
+  <section class="kartu">
+    <h2 class="kartu-judul">Daftar Menu</h2>
+    <table class="tabel tabel-menu">
+      <thead><tr><th>Menu</th><th>Harga (Rp)</th><th>Masak (menit)</th><th class="tengah">Stok</th></tr></thead>
+      <tbody>
+      {% for m in daftar %}
+      <tr class="{% if not m.tersedia %}baris-habis{% endif %}">
+        <td><strong>{{ m.nama }}</strong><br><small class="redup">{{ m.kategori }}</small></td>
+        <td colspan="2">
+          <form method="post" action="{{ url_for('penjual.ubah_menu', menu_id=m.id) }}" class="form-sebaris">
+            <input type="number" name="harga" value="{{ m.harga }}" min="0" step="500" aria-label="Harga">
+            <input type="number" name="waktu_masak" value="{{ m.waktu_masak }}" min="1" max="180" aria-label="Waktu masak">
+            <button class="tombol tombol-kecil tombol-garis" type="submit">Simpan</button>
+          </form>
+        </td>
+        <td class="tengah">
+          <form method="post" action="{{ url_for('penjual.ubah_ketersediaan', menu_id=m.id) }}">
+            <button class="sakelar {% if m.tersedia %}nyala{% endif %}" type="submit">
+              {{ 'Tersedia' if m.tersedia else 'Habis' }}
+            </button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="kartu">
+    <h2 class="kartu-judul">Tambah Menu</h2>
+    <form method="post" action="{{ url_for('penjual.tambah_menu') }}" class="formulir">
+      <label>Nama <input type="text" name="nama" maxlength="60" required></label>
+      <label>Kategori
+        <select name="kategori">
+          <option>Makanan</option><option>Minuman</option><option>Camilan</option>
+        </select>
+      </label>
+      <label>Deskripsi <input type="text" name="deskripsi" maxlength="160"></label>
+      <label>Harga (Rp) <input type="number" name="harga" min="0" step="500" required></label>
+      <label>Waktu masak (menit) <input type="number" name="waktu_masak" value="10" min="1" max="180"></label>
+      <button class="tombol tombol-utama tombol-penuh" type="submit">Tambahkan</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
