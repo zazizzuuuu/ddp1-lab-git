@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block judul %}Tidak Ditemukan{% endblock %}
+{% block isi %}
+<section class="pahlawan">
+  <p class="pengantar">Galat 404</p>
+  <h1>Halaman Tidak Ditemukan</h1>
+  <div class="garis-hias"><span>&#10086;</span></div>
+  <p class="pahlawan-teks">Hidangan yang kamu cari tidak ada di daftar kami.</p>
+  <div class="tombol-baris">
+    <a class="tombol tombol-utama" href="{{ url_for('pembeli.menu') }}">Kembali ke Menu</a>
+  </div>
+</section>
+{% endblock %}

@@ -253,3 +253,20 @@ body:has(.pita-keranjang) .kaki { padding-bottom: 96px; }
 .sakelar { cursor: pointer; font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 5px 10px; border: 1px solid var(--galat); color: var(--galat); background: transparent; min-width: 86px; }
 .sakelar.nyala { border-color: var(--hutan); color: #fff; background: var(--hutan); }
 
+/* ---------- responsif ---------- */
+@media (max-width: 900px) {
+  .dua-kolom, .kolom-lebar, .papan { grid-template-columns: 1fr; }
+  .langkah { grid-template-columns: 1fr 1fr; }
+  .daftar-menu { grid-template-columns: 1fr; }
+  .ringkasan { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 560px) {
+  .kepala-isi { justify-content: center; text-align: center; }
+  .navigasi { justify-content: center; }
+  .langkah, .ringkasan { grid-template-columns: 1fr 1fr; }
+  .hidangan { flex-direction: column; align-items: stretch; }
+  .form-tambah { justify-content: flex-end; }
+  .kartu { padding: 22px 18px; }
+  .garis-putus { margin: 20px -18px; }
+  .tiket-kode { font-size: 44px; }
+}

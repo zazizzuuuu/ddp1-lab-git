@@ -42,6 +42,9 @@ def create_app():
     def beranda():
         return render_template("beranda.html")
 
+    @app.errorhandler(404)
+    def tidak_ditemukan(e):
+        return render_template("404.html"), 404
 
     return app
 
